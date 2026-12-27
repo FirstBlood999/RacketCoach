@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sport Vision 在线版：网球 / 羽毛球动作分析</title>
+<meta name="description" content="在浏览器里分析网球、羽毛球视频，视频不上传。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/online.css">
+</head>
+<body>
+<canvas id="particles-canvas"></canvas>
+<nav class="navbar">
+  <div class="nav-brand"><span class="brand-text">SPORT<span class="accent">VISION</span></span></div>
+  <div class="nav-links" role="group" aria-label="运动项目">
+    <button class="nav-btn active" data-sport="tennis" aria-pressed="true">网球</button>
+    <button class="nav-btn" data-sport="badminton" aria-pressed="false">羽毛球</button>
+  </div>
+  <div class="nav-status"><span class="status-dot" id="status-dot"></span><span id="status-text" role="status">就绪</span></div>
+</nav>
+
+<main class="main-container">
+  <section id="step-pick" class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title"><span class="hero-line1">看清每一拍</span></h1>
+      <p class="hero-subtitle">选一段网球或羽毛球视频，框住球员，得到逐拍的转体、屈膝和站位数据。视频只在你的设备上处理，不会上传。</p>
+      <div class="hero-actions">
+        <label class="upload-btn" tabindex="0" id="upload-label"><input type="file" accept="video/*" id="file" class="sr-only">选择视频</label>
+      </div>
+      <p class="hint">固定机位、球员全身入镜效果最好。建议每段不超过 1 分钟。</p>
+      <p class="error" id="pick-error" role="alert"></p>
+    </div>
+  </section>
+
+  <section id="step-work" hidden>
+    <div class="work">
+      <div class="stage-col">
+        <div class="stage" id="stage">
+          <video id="video" muted playsinline preload="auto"></video>
+          <canvas id="overlay"></canvas>
+          <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        </div>
+
+        <div class="bar" id="setup">
+          <p class="lead" id="setup-text">拖动鼠标或手指，框住要分析的球员</p>
+          <label class="row">选一个球员清楚的时刻 <input type="range" id="scrub" min="0" max="1" step="0.01" value="0"><output id="scrub-out">0.0 秒</output></label>
+          <div class="row">
+            <label>持拍手 <select id="hand"><option value="right">右手</option><option value="left">左手</option></select></label>
+            <button class="go" id="start" disabled>从这一刻开始分析</button>
+            <button class="ghost" data-reset>换视频</button>
+          </div>
+        </div>
+
+        <div class="bar" id="running" hidden>
+          <div class="row"><p class="lead" id="run-text">正在分析</p><button class="ghost" id="stop">停止并查看已有结果</button></div>
+        </div>
+
+        <div class="bar" id="review" hidden>
+          <label class="row"><button class="go" id="play">播放</button><input type="range" id="seek" min="0" max="1" step="0.01" value="0" aria-label="播放位置"><output id="seek-out">0.0 秒</output></label>
+          <div class="row">
+            <label>速度 <select id="rate"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label>
+            <button class="ghost" id="csv">下载 CSV</button>
+            <button class="ghost" id="again">重新框选</button>
+            <button class="ghost" data-reset>换视频</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side" id="side" hidden>
+        <section class="data-card"><h2 class="card-header">逐拍记录 <span id="count"></span></h2>
+          <ol id="strokes"></ol>
+          <p class="hint">点一拍跳到那一刻。误报可以删除，类型可以改。</p></section>
+        <section class="data-card"><h2 class="card-header">练习提示</h2><ul id="tips"></ul></section>
+        <section class="data-card"><h2 class="card-header">当前姿态</h2>
+          <dl class="live"><div><dt>右肘</dt><dd id="v-re">–</dd></div><div><dt>左肘</dt><dd id="v-le">–</dd></div><div><dt>右膝</dt><dd id="v-rk">–</dd></div><div><dt>左膝</dt><dd id="v-lk">–</dd></div></dl></section>
+        <section class="data-card"><h2 class="card-header">画面中的移动范围</h2><canvas id="heat" width="560" height="315"></canvas></section>
+      </aside>
+    </div>
+  </section>
+  <footer>基于 <a href="https://github.com/MindDock/sport-vision">MindDock/sport-vision</a>（MIT）和 MediaPipe Pose（Apache 2.0）。数据来自单机位估算，仅供练习参考。</footer>
+</main>
+<script src="js/particles.js"></script>
+<script src="vendor/mediapipe-pose/pose.js"></script>
+<script src="js/pose-engine.js"></script>
+<script src="js/stroke-analyzer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
